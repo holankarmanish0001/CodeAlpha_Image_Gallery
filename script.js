@@ -1,0 +1,22 @@
+const data=[
+['Into the wild','Dolomites, Italy','A quiet mountain landscape, where the water mirrors the world above.','nature','photo-1500530855697-b586d89ba3ee'],
+['Lines & light','Copenhagen, Denmark','Clean geometry and soft light create a quiet architectural rhythm.','architecture','photo-1511818966892-d7d671e672a2'],
+['Somewhere in blue','Amalfi Coast, Italy','A sunlit escape along a coastline painted in shades of blue.','travel','photo-1533105079780-92b9be482077'],
+['Slow mornings','At home','A reminder that the smallest rituals can make a day feel special.','lifestyle','photo-1495474472287-4d71bcdd2085'],
+['Open horizons','Iceland','A wide-open landscape that makes everything else feel a little smaller.','nature','photo-1464822759023-fed622ff2c3b'],
+['Urban shapes','Berlin, Germany','A study of form, contrast and the character of a city.','architecture','photo-1487958449943-2429e8be8625'],
+['The long way','Norway','The best part of travelling is often the journey between places.','travel','photo-1472396961693-142e6e269027'],
+['Everyday details','Studio notes','Finding beauty in the ordinary objects around us.','lifestyle','photo-1494438639946-1ebd1d20bf85'],
+['Into the forest','Pacific Northwest','Tall trees, filtered sunlight and a little space to breathe.','nature','photo-1448375240586-882707db888b'],
+['Golden hour','Santorini, Greece','The last warm light of the day falling across the landscape.','travel','photo-1530789253388-582c481c54b0'],
+['Quiet structure','Tokyo, Japan','Simple forms and thoughtful spaces in the middle of the city.','architecture','photo-1511818966892-d7d671e672a2'],
+['A little pause','Sunday afternoon','A quiet moment to slow down, reset and notice the details.','lifestyle','photo-1445116572660-236099ec97a0']
+];
+const url=id=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=1000&q=85`;
+const grid=document.querySelector('#grid'),count=document.querySelector('#count'),search=document.querySelector('#search'),empty=document.querySelector('#empty');let filter='all',shown=[],index=0;
+data.forEach((item,i)=>{const card=document.createElement('button');card.className='card'+(i===0?' tall':'')+(i===4?' wide':'');card.dataset.category=item[3];card.setAttribute('aria-label',`Open ${item[0]}`);card.innerHTML=`<img src="${url(item[4])}" alt="${item[0]}" loading="lazy"><span class="meta"><small>${String(i+1).padStart(2,'0')} / ${item[3].toUpperCase()}</small><b>${item[0]}</b></span>`;card.addEventListener('click',()=>open(shown.indexOf(i)));grid.append(card)});
+function update(){const term=search.value.toLowerCase().trim();shown=[];[...grid.children].forEach((card,i)=>{const d=data[i],ok=(filter==='all'||d[3]===filter)&&`${d.join(' ')}`.toLowerCase().includes(term);card.hidden=!ok;if(ok)shown.push(i)});count.textContent=shown.length;empty.hidden=shown.length!==0}
+document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelector('nav .active').classList.remove('active');btn.classList.add('active');filter=btn.dataset.filter;update()}));search.addEventListener('input',update);
+const viewer=document.querySelector('#viewer');function show(n){if(!shown.length)return;index=(n+shown.length)%shown.length;const d=data[shown[index]];document.querySelector('#large').src=url(d[4]);document.querySelector('#large').alt=d[0];document.querySelector('#title').textContent=d[0];document.querySelector('#location').textContent=d[1];document.querySelector('#description').textContent=d[2];document.querySelector('#number').textContent=`${String(index+1).padStart(2,'0')} / ${String(shown.length).padStart(2,'0')}`}
+function open(n){show(n);viewer.classList.add('open');viewer.setAttribute('aria-hidden','false');document.body.classList.add('lock');document.querySelector('#close').focus()}function close(){viewer.classList.remove('open');viewer.setAttribute('aria-hidden','true');document.body.classList.remove('lock')}
+document.querySelector('#close').addEventListener('click',close);document.querySelector('#prev').addEventListener('click',()=>show(index-1));document.querySelector('#next').addEventListener('click',()=>show(index+1));viewer.addEventListener('click',e=>{if(e.target===viewer)close()});document.addEventListener('keydown',e=>{if(!viewer.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)});update();
